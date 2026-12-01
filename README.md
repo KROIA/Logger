@@ -47,9 +47,6 @@
 * [Changelog](#changelog)
 
 
-## Changelog
-See the [changelog](documentation/changelogs/CHANGELOG.md) for release history.
-
 
 ## About
 > <img src="documentation/Images/bookshelf.png" alt="QT_cmake_library_template"  width="40" style="vertical-align:middle;"> This library was created using the [library template](https://github.com/KROIA/QT_cmake_library_template)
@@ -464,6 +461,10 @@ Log::FilePlotter plotter("outputFile.log");
 Log::FilePlotter plotterHiRes("hires.log",
     Log::DateTime::Format::hourMinuteSecondMillisecond | Log::DateTime::Format::yearMonthDay);
 ```
+An existing file is overwritten by default. Pass `keepPrevious = N` as the last argument to keep the last N runs instead: the old file is renamed to `outputFile.1.log`, older ones shift to `.2` ... `.N` and the oldest is deleted.
+``` C++
+Log::FilePlotter rotating("outputFile.log", Log::DateTime::Format::hourMinuteSecondMillisecond, 3);
+```
 Intermediate directories are created if they don't exist. Every message and every logger-info change is flushed to disk as it arrives; the file is a well-formed JSON array at all times. This includes each logger's `visibilityPolicy`/`contextDisplayPolicy` — those only affect what the Qt views *display*, so `FilePlotter` always records the full, real hierarchy regardless of them.
 
 #### Custom receiver implementation
@@ -672,3 +673,11 @@ Timestamps are stored as **milliseconds since Unix epoch** (numeric), which is c
   }
 ]
 ```
+
+## Changelog
+
+| Version | Date | Notes |
+|---|---|---|
+| 1.2.0 | 2026-12-01 | [changelogs/1.2.0.md](changelogs/1.2.0.md) |
+| 1.1.0 | 2026-08-31 | [changelogs/1.1.0.md](changelogs/1.1.0.md) |
+| 1.0.0 | 2026-04-30 | [changelogs/1.0.0.md](changelogs/1.0.0.md) |

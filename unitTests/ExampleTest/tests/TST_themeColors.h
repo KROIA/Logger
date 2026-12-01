@@ -16,12 +16,27 @@ public:
 		: Test("TST_themeColors")
 	{
 		ADD_TEST(TST_themeColors::darkBackground_isUnchanged);
+		ADD_TEST(TST_themeColors::autoMode_withApplication);
 		ADD_TEST(TST_themeColors::lightBackground_isNearWhite);
 		ADD_TEST(TST_themeColors::explicitMode_beatsPalette);
 		ADD_TEST(TST_themeColors::consumerLevelColors_surviveThemeSwitch);
 	}
 
 private:
+
+	// LG-2: the crash only happens with a QCoreApplication-only app, which this
+	// exe cannot reproduce (it owns a QApplication). Covers the Auto path and
+	// setThemeMode(Dark) under QApplication.
+	TEST_FUNCTION(autoMode_withApplication)
+	{
+		TEST_START;
+		ThemeGuard guard;
+		Log::Color::setThemeMode(Log::ThemeMode::Auto);
+		const bool expected = QApplication::palette().color(QPalette::Base).lightness() <= 128;
+		TEST_ASSERT_M(Log::Color::isDarkTheme() == expected, "Auto must follow the application palette");
+		Log::Color::setThemeMode(Log::ThemeMode::Dark);
+		TEST_ASSERT_M(Log::Color::isDarkTheme(), "Dark must be dark");
+	}
 
 	// Color::operator== is value-insensitive (it ANDs the channels), so every
 	// comparison here goes through the channel getters.

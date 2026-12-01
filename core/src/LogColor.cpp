@@ -4,6 +4,8 @@
 
 #ifdef QT_WIDGETS_LIB
 #include <QApplication>
+#include <QCoreApplication>
+#include <QGuiApplication>
 #include <QPalette>
 #include <QThread>
 #include <QWidget>
@@ -286,7 +288,7 @@ The different color codes are
 		// OS-level theme switch instead of adding a second notification
 		// mechanism. This is the very event Qt broadcasts when the app palette
 		// changes, so re-sending it is a no-op for any widget but ours.
-		QCoreApplication* app = QApplication::instance();
+		QCoreApplication* app = qobject_cast<QApplication*>(QCoreApplication::instance());
 		if (!app || app->thread() != QThread::currentThread())
 			return;
 		const QWidgetList widgets = QApplication::allWidgets();
@@ -311,9 +313,10 @@ The different color codes are
 		}
 #ifdef QT_WIDGETS_LIB
 		// Same test the stats and timeline views have always used. Needs no
-		// widget, but does need a QApplication instance to have a palette.
-		if (QApplication::instance())
-			return QApplication::palette().color(QPalette::Base).lightness() <= 128;
+		// widget, but does need a QGuiApplication to have a palette: a plain
+		// QCoreApplication (console app) is non-null but has none and would crash.
+		if (qobject_cast<QGuiApplication*>(QCoreApplication::instance()))
+			return QGuiApplication::palette().color(QPalette::Base).lightness() <= 128;
 #endif
 		// No Qt palette to ask: keep the library's historic dark rendering.
 		return true;

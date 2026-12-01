@@ -11,7 +11,8 @@ namespace Log
 	class LOGGER_API FilePlotter : public AbstractReceiver
 	{
 	public:
-		FilePlotter(const std::string& filePath, DateTime::Format format = DateTime::Format::hourMinuteSecondMillisecond | DateTime::Format::yearMonthDay);
+		FilePlotter(const std::string& filePath, DateTime::Format format = DateTime::Format::hourMinuteSecondMillisecond | DateTime::Format::yearMonthDay,
+		             int keepPrevious = 0);
 		~FilePlotter();
 
 	protected:
@@ -21,6 +22,7 @@ namespace Log
 		void onChangeParent(LoggerID childID, LoggerID newParentID) override;
 	private:
 		void insertJson(const QJsonValue& obj);
+		void rotateFiles(const QString& filePath, int keep);
 		void createDirectoryIfNotExists(const QString& filePath);
 
 		std::string m_filePath;

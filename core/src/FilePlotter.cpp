@@ -22,13 +22,15 @@ namespace
 
 namespace Log
 {
-	FilePlotter::FilePlotter(const std::string& filePath, DateTime::Format format)
+	FilePlotter::FilePlotter(const std::string& filePath, DateTime::Format format, int keepPrevious)
 		: m_filePath(filePath)
 		, m_dateTimeFormat(format)
 	{
 		// Open the file to stream all messages to
 		QString filePathQString = QString::fromStdString(filePath);
 		createDirectoryIfNotExists(filePathQString);
+		if (keepPrevious > 0)
+			rotateFiles(filePathQString, keepPrevious);
 		m_file = new QFile(filePathQString);
 		if (!m_file->open(QIODevice::WriteOnly | QIODevice::Text))
 		{
@@ -117,6 +119,19 @@ namespace Log
 		// Add the closing bracket back
 		out << "]\n";
 		out.flush();
+	}
+	void FilePlotter::rotateFiles(const QString& filePath, int keep)
+	{
+		// "dir/log.json" -> "dir/log.<n>.json"; extension stays last.
+		const QFileInfo info(filePath);
+		const QString prefix = info.absolutePath() + "/" + info.completeBaseName() + ".";
+		const QString suffix = info.suffix().isEmpty() ? QString() : "." + info.suffix();
+		auto nth = [&](int n) { return prefix + QString::number(n) + suffix; };
+
+		QFile::remove(nth(keep));
+		for (int i = keep - 1; i >= 1; --i)
+			QFile::rename(nth(i), nth(i + 1));
+		QFile::rename(filePath, nth(1));
 	}
 	void FilePlotter::createDirectoryIfNotExists(const QString& filePath)
 	{
