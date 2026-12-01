@@ -47,5 +47,9 @@ CLAUDE.md
 
 LICENSE.APACHE
 LICENSE.MIT
-# Claude Code machine-local settings
+
+# Claude Code
+.mcp.json
+.tracker/
 .claude/settings.local.json
+.claude/agent-memory-local/
