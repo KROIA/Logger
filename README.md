@@ -634,6 +634,8 @@ A logger file is a JSON array. First element: library metadata. Next: one entry 
 
 Timestamps are stored as **milliseconds since Unix epoch** (numeric), which is compact and easy to parse externally. Older files with formatted date-time strings still load — the reader accepts both.
 
+A message's `color` is only kept on load when `customColor` is `true`; otherwise the message takes the level colour of the reader's theme. Files without the flag (before 1.2.1) count a stock dark or light level colour as not custom.
+
 ``` json
 [
   {
@@ -661,13 +663,15 @@ Timestamps are stored as **milliseconds since Unix epoch** (numeric), which is c
     "id": 1,
     "level": 2,
     "color": "#FFAA33",
+    "customColor": true,
     "text": "Started",
     "dateTime": 1735689306100
   },
   {
     "id": 2,
     "level": 3,
-    "color": "#FFEE00",
+    "color": "#FFFF00",
+    "customColor": false,
     "text": "Connection lost",
     "dateTime": 1735689307250
   }
@@ -678,6 +682,7 @@ Timestamps are stored as **milliseconds since Unix epoch** (numeric), which is c
 
 | Version | Date | Notes |
 |---|---|---|
+| 1.2.1 | 2026-12-08 | [changelogs/1.2.1.md](changelogs/1.2.1.md) |
 | 1.2.0 | 2026-12-01 | [changelogs/1.2.0.md](changelogs/1.2.0.md) |
 | 1.1.0 | 2026-08-31 | [changelogs/1.1.0.md](changelogs/1.1.0.md) |
 | 1.0.0 | 2026-04-30 | [changelogs/1.0.0.md](changelogs/1.0.0.md) |
