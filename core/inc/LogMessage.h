@@ -83,6 +83,7 @@ namespace Log
 		
 	private:
 		void normalizeMessage();
+		static const Color& getStockLevelColor(Level l, bool dark);
 
 		static LevelColors s_levelColors;
 		static LevelColors s_levelColorsLight;

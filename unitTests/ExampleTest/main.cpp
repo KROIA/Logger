@@ -19,6 +19,7 @@ TEST_INSTANTIATE(TST_receiverRegressions);
 TEST_INSTANTIATE(TST_receiverLoadBenchmark);
 TEST_INSTANTIATE(TST_themeColors);
 TEST_INSTANTIATE(TST_cellEditorMultiline);
+TEST_INSTANTIATE(TST_messageJson);
 
 int main(int argc, char* argv[])
 {

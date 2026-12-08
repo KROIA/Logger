@@ -244,6 +244,7 @@ namespace Log
 		obj["level"] = (int)getLevel();
 		obj["text"] = QString::fromUtf8(m_message.c_str(), m_message.size());
 		obj["color"] = getColor().getRGBStr().c_str();
+		obj["customColor"] = m_level == Level::custom || m_useCustomColor;
 		obj["dateTime"] = static_cast<double>(getDateTime().toQDateTime().toMSecsSinceEpoch());
 		return obj;
 	}
@@ -258,7 +259,17 @@ namespace Log
 		m_level = (Level)obj["level"].toInt();
 		m_message = obj["text"].toString().toUtf8().toStdString();
 		m_customColor.fromRGBStr(obj["color"].toString().toStdString());
-		m_useCustomColor = true;
+		if (obj.contains("customColor"))
+			m_useCustomColor = obj["customColor"].toBool();
+		else
+		{
+			// Files from before 1.2.1 carry no flag and always hold the writer's
+			// resolved color: a stock dark/light level color means "not custom".
+			const std::string rgb = m_customColor.getRGBStr();
+			m_useCustomColor = m_level == Level::custom ||
+				(rgb != getStockLevelColor(m_level, true).getRGBStr() &&
+				 rgb != getStockLevelColor(m_level, false).getRGBStr());
+		}
 		const QJsonValue dt = obj["dateTime"];
 		if (dt.isDouble())
 		{
@@ -290,6 +301,23 @@ namespace Log
 			case Level::warning:  return colors.warning;
 			case Level::error:    return colors.error;
 			case Level::custom:   return colors.custom;
+		}
+		return Colors::white;
+	}
+	const Color& Message::getStockLevelColor(Level l, bool dark)
+	{
+		// Same as the s_levelColors initializer; that one can be replaced by setLevelColors().
+		static const LevelColors stockDark{ Colors::cyan, Colors::magenta, Colors::white,
+											Colors::yellow, Colors::red, Colors::green };
+		const LevelColors& c = dark ? stockDark : s_levelColorsLight;
+		switch (l)
+		{
+			case Level::trace:    return c.trace;
+			case Level::debug:    return c.debug;
+			case Level::info:     return c.info;
+			case Level::warning:  return c.warning;
+			case Level::error:    return c.error;
+			case Level::custom:   return c.custom;
 		}
 		return Colors::white;
 	}
